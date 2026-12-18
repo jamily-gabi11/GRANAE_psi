@@ -3,7 +3,7 @@
 <div class="app-layout">
     <aside class="sidebar">
         <div>
-            <div class="sidebar-brand">GRANAÊ</div>
+            <img src="{{ url_for('static', filename='img/logo_granae.png') }}" alt="Granaê" class="logo-sidebar">
             <nav>
                 <span class="nav-label">FERRAMENTAS</span>
                 <a href="{{ url_for('lancamentos.listar') }}" class="active">Financeiro</a>
