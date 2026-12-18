@@ -10,6 +10,9 @@
 * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
 body { margin: 0; background: var(--bg); color: var(--text); }
 
+.logo-sidebar { display: block; max-width: 170px; max-height: 56px; margin-bottom: 24px; }
+.logo-auth { max-width: 200px; max-height: 70px; }
+
 /* Auth */
 .auth-bg { min-height: 100vh; background: var(--navy); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .auth-wrapper { width: 100%; max-width: 400px; text-align: center; }
