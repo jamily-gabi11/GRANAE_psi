@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="edit-wrapper">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Editar Lançamento</h3>
+            <a href="{{ url_for('lancamentos.listar') }}" style="color:#fff;text-decoration:none;">✕</a>
+        </div>
+        <form method="POST" action="{{ url_for('lancamentos.editar_lancamento', lancamento_id=lancamento.id) }}" class="modal-body">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for cat, msg in messages %}
+                    <div class="alert alert-{{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <div class="tipo-toggle">
+                <label class="tipo-opt receita">
+                    <input type="radio" name="tipo" value="receita" {% if lancamento.tipo == 'receita' %}checked{% endif %}> ↑ Receita
+                </label>
+                <label class="tipo-opt despesa">
+                    <input type="radio" name="tipo" value="despesa" {% if lancamento.tipo == 'despesa' %}checked{% endif %}> ↓ Despesa
+                </label>
+            </div>
+
+            <label>Valor (R$)</label>
+            <input type="text" name="valor" value="{{ '%.2f'|format(lancamento.valor)|replace('.', ',') }}" required>
+
+            <label>Categoria</label>
+            <select name="categoria_id" required>
+                {% for c in categorias %}
+                    <option value="{{ c.id }}" {% if c.id == lancamento.categoria_id %}selected{% endif %}>{{ c.nome }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Data</label>
+            <input type="date" name="data" value="{{ lancamento.data.isoformat() }}" required>
+
+            <label>Descrição Breve</label>
+            <input type="text" name="descricao" value="{{ lancamento.descricao }}" required>
+
+            <button type="submit" class="btn-orange full-btn">Atualizar Lançamento</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

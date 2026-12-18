@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-bg">
+    <div class="auth-wrapper">
+        <div class="brand-logo"><span>GRANAÊ</span></div>
+        <div class="auth-card">
+            <h2>Comece sua Jornada</h2>
+            <p class="subtitle">Preencha os dados para criar seu perfil</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for cat, msg in messages %}
+                    <div class="alert alert-{{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.cadastrar') }}">
+                <label>Nome</label>
+                <input type="text" name="nome" placeholder="Digite seu nome" required>
+                <label>E-Mail</label>
+                <input type="email" name="email" placeholder="seu@email.com" required>
+                <label>Senha</label>
+                <input type="password" name="senha" placeholder="Mínimo 8 Caracteres" required>
+                <button type="submit" class="btn-orange full-btn">Criar meu Perfil</button>
+            </form>
+            <p class="auth-link">Já possui uma conta? <a href="{{ url_for('auth.login') }}">Fazer Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

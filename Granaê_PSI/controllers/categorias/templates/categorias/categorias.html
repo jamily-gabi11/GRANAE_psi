@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">GRANAÊ</div>
+            <nav>
+                <span class="nav-label">FERRAMENTAS</span>
+                <a href="{{ url_for('lancamentos.listar') }}">Financeiro</a>
+                <a href="{{ url_for('categorias.listar') }}" class="active">Categorias</a>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <div class="user-avatar">
+                {{ session.get('usuario_nome', 'U')[0]|upper }}
+            </div>
+            <div>
+                <strong>{{ session.get('usuario_nome', 'Usuário') }}</strong>
+                <a href="{{ url_for('auth.logout') }}" class="logout-link">Sair</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1>Categorias</h1>
+                <p class="subtitle-orange">Cadastre e consulte as categorias financeiras</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in messages %}
+                <div class="alert alert-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('categorias.cadastro_categoria') }}" class="filter-bar">
+            <input type="text" name="nome" placeholder="Nova categoria (ex.: Saúde)" required>
+            <select name="tipo_padrao">
+                <option value="despesa">Despesa</option>
+                <option value="receita">Receita</option>
+            </select>
+            <button type="submit" class="btn-orange">Cadastrar</button>
+        </form>
+
+        <section class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>NOME</th>
+                        <th>TIPO PADRÃO</th>
+                        <th>QTD. LANÇAMENTOS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in categorias %}
+                    <tr>
+                        <td>{{ c.id }}</td>
+                        <td>{{ c.nome }}</td>
+                        <td>{{ "Receita" if c.tipo_padrao == "receita" else "Despesa" }}</td>
+                        <td>{{ c.lancamentos|length }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+{% endblock %}

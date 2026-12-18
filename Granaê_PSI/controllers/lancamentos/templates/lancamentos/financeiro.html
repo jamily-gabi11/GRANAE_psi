@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">GRANAÊ</div>
+            <nav>
+                <span class="nav-label">FERRAMENTAS</span>
+                <a href="{{ url_for('lancamentos.listar') }}" class="active">Financeiro</a>
+                <a href="{{ url_for('categorias.listar') }}">Categorias</a>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <div class="user-avatar">
+                {{ session.get('usuario_nome', 'U')[0]|upper }}
+            </div>
+            <div>
+                <strong>{{ session.get('usuario_nome', 'Usuário') }}</strong>
+                <a href="{{ url_for('auth.logout') }}" class="logout-link">Sair</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div>
+                <h1>Financeiro</h1>
+                <p class="subtitle-orange">Controle suas entradas e saídas</p>
+            </div>
+            <button type="button" class="btn-orange" onclick="document.getElementById('modalLancamento').classList.add('open')">
+                + Nova Movimentação
+            </button>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in messages %}
+                <div class="alert alert-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Cards de Resumo -->
+        <section class="summary-grid">
+            <div class="card card-saldo">
+                <span class="card-title">SALDO ATUAL</span>
+                <strong class="card-value">R$ {{ "%.2f"|format(resumo.saldo)|replace(".", ",") }}</strong>
+            </div>
+            <div class="card">
+                <span class="card-title">TOTAL ENTRADAS</span>
+                <strong class="card-value">R$ {{ "%.2f"|format(resumo.total_entradas)|replace(".", ",") }}</strong>
+                <small>{{ resumo.qtd_entradas }} transação(ões)</small>
+            </div>
+            <div class="card">
+                <span class="card-title">TOTAL SAÍDAS</span>
+                <strong class="card-value">R$ {{ "%.2f"|format(resumo.total_saidas)|replace(".", ",") }}</strong>
+                <small>{{ resumo.qtd_saidas }} transação(ões)</small>
+            </div>
+        </section>
+
+        <!-- Barra de Busca e Filtros -->
+        <form method="GET" action="{{ url_for('lancamentos.listar') }}" class="filter-bar">
+            <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar movimentações...">
+            <select name="tipo">
+                <option value="">Todas</option>
+                <option value="receita" {% if tipo_filtro == 'receita' %}selected{% endif %}>Entradas</option>
+                <option value="despesa" {% if tipo_filtro == 'despesa' %}selected{% endif %}>Saídas</option>
+            </select>
+            <select name="categoria_id">
+                <option value="">Categoria</option>
+                {% for c in categorias %}
+                    <option value="{{ c.id }}" {% if categoria_id == c.id %}selected{% endif %}>{{ c.nome }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-navy">Filtrar</button>
+        </form>
+
+        <!-- Tabela -->
+        <section class="table-card">
+            <h2>Histórico de Movimentações</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>CATEGORIA</th>
+                        <th>TIPO</th>
+                        <th>VALOR</th>
+                        <th>DATA</th>
+                        <th>DESCRIÇÃO</th>
+                        <th>AÇÕES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in lancamentos %}
+                    <tr>
+                        <td><span class="badge-cat">{{ l.categoria.nome }}</span></td>
+                        <td>{{ "Entrada" if l.tipo == "receita" else "Saída" }}</td>
+                        <td class="{{ 'val-in' if l.tipo == 'receita' else 'val-out' }}">
+                            {{ "+" if l.tipo == "receita" else "-" }}R$ {{ "%.2f"|format(l.valor)|replace(".", ",") }}
+                        </td>
+                        <td>{{ l.data.strftime("%d/%m/%Y") }}</td>
+                        <td>{{ l.descricao }}</td>
+                        <td class="actions">
+                            <a href="{{ url_for('lancamentos.editar_lancamento', lancamento_id=l.id) }}">Editar</a>
+                            <form method="POST" action="{{ url_for('lancamentos.excluir_lancamento', lancamento_id=l.id) }}" style="display:inline;" onsubmit="return confirm('Excluir este lançamento?');">
+                                <button type="submit" class="btn-del">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align:center;">Nenhuma movimentação encontrada.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+
+<!-- Modal Novo Lançamento -->
+<div id="modalLancamento" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Novo Lançamento</h3>
+            <button type="button" onclick="document.getElementById('modalLancamento').classList.remove('open')">✕</button>
+        </div>
+        <form method="POST" action="{{ url_for('lancamentos.novo_lancamento') }}" class="modal-body">
+            <div class="tipo-toggle">
+                <label class="tipo-opt receita">
+                    <input type="radio" name="tipo" value="receita" checked> ↑ Receita
+                </label>
+                <label class="tipo-opt despesa">
+                    <input type="radio" name="tipo" value="despesa"> ↓ Despesa
+                </label>
+            </div>
+
+            <label>Valor (R$)</label>
+            <input type="text" name="valor" placeholder="Ex: 85,50" required>
+
+            <label>Categoria</label>
+            <select name="categoria_id" required>
+                {% for c in categorias %}
+                    <option value="{{ c.id }}">{{ c.nome }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Data</label>
+            <input type="date" name="data" value="{{ hoje }}" required>
+
+            <label>Descrição Breve</label>
+            <input type="text" name="descricao" placeholder="Ex: Lanche da escola" required>
+
+            <button type="submit" class="btn-orange full-btn">Salvar Lançamento</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
