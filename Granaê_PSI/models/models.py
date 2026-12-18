@@ -10,9 +10,9 @@ class Usuario(Base):
     __tablename__ = "usuarios"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    nome: Mapped[str] = mapped_column(String(100), nullable=False)
-    email: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
-    senha: Mapped[str] = mapped_column(String(255), nullable=False)
+    nome: Mapped[str] = mapped_column(String(60), nullable=False)
+    email: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
+    senha: Mapped[str] = mapped_column(String(120), nullable=False)
     categorias: Mapped[List["Categoria"]] = relationship(back_populates="usuario")
     lancamentos: Mapped[List["Lancamento"]] = relationship(back_populates="usuario")
 
@@ -21,8 +21,8 @@ class Categoria(Base):
     __tablename__ = "categorias"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    nome: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
-    tipo_padrao: Mapped[str] = mapped_column(String(20), nullable=False)  # receita | despesa
+    nome: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
+    tipo_padrao: Mapped[str] = mapped_column(String(20), nullable=False)  # receita e despesa
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), nullable=False)
     usuario: Mapped["Usuario"] = relationship(back_populates="categorias")
     lancamentos: Mapped[List["Lancamento"]] = relationship(back_populates="categoria")
@@ -34,7 +34,7 @@ class Lancamento(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     descricao: Mapped[str] = mapped_column(String(120), nullable=False)
     valor: Mapped[float] = mapped_column(Float, nullable=False)
-    tipo: Mapped[str] = mapped_column(String(20), nullable=False)  # receita | despesa
+    tipo: Mapped[str] = mapped_column(String(20), nullable=False)  # receita e despesa
     data: Mapped[date] = mapped_column(Date, nullable=False)
     categoria_id: Mapped[int] = mapped_column(ForeignKey("categorias.id"), nullable=False)
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), nullable=False)
